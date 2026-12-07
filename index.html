@@ -40,6 +40,8 @@
   .t2 { font-size: clamp(30px, 4.6vw, 52px); font-weight: 800; margin: 10px 0 6px; letter-spacing: .06em; }
   .t2 b { color: var(--thread); font-weight: 800; }
   .t3 { font-size: 16px; opacity: .8; letter-spacing: .12em; }
+  .btn:disabled { opacity: .75; cursor: progress; }
+  #intro:not(.ready) { cursor: progress; }
   .btn { display: inline-block; margin-top: 20px; padding: 9px 26px; border-radius: 30px; background: var(--thread); color: #fff6ea; font: 600 16px var(--serif); letter-spacing: .2em;
          box-shadow: 0 0 0 1.5px #6a2020, 0 4px 10px rgba(120,30,30,.35); cursor: pointer; border: 0; }
   #end { pointer-events: none; opacity: 0; transition: opacity 1s; align-items: flex-start; padding-top: 7vh; }
@@ -53,7 +55,16 @@
   .capture #again { display: none; }
   #mute { position: fixed; right: 22px; bottom: 20px; width: 40px; height: 40px; border-radius: 50%; display: none; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; }
 </style>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "papercraft/": "./" } }</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" crossorigin>
+<link rel="modulepreload" href="./harness.js">
+<link rel="modulepreload" href="./lib/paperkit-2d.js">
+<link rel="modulepreload" href="./lib/paperkit-3d.js">
+<link rel="modulepreload" href="./lib/paper-life.js">
+<link rel="modulepreload" href="./lib/paper-motion.js">
+<link rel="modulepreload" href="./lib/paper-music.js">
+<link rel="modulepreload" href="./lib/paper-sound.js">
 </head>
 <body>
 <div id="tag" class="paper">Joey <b>♥</b> 家豪</div>
@@ -63,7 +74,7 @@
   <div class="t1">一根红线 · 九页纸</div>
   <div class="t2">Joey <b>♥</b> 家豪</div>
   <div class="t3">我们的纸上爱情故事</div>
-  <button class="btn" id="go">▶ 翻开故事</button>
+  <button class="btn" id="go" disabled>纸页印刷中…</button>
 </div></div>
 <div id="end"><div class="paper">
   <div class="big">新婚快乐</div>

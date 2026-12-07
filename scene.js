@@ -596,7 +596,7 @@ function putNode(si, node, height, dx, dz, o = {}) { const s = ST[si]; const h =
 // the couple as Codex-drawn chibi papercraft cutouts (sprites/<who>-<chapter>.png); the drawn figure() is the fallback
 const loadImg = (src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
 const SPR = {};
-await Promise.all(['jiahao', 'joey'].flatMap((who) => ST.map((_, i) => loadImg(`./sprites/${who}-${i + 1}.png`).then((im) => { SPR[`${who}-${i}`] = im; }))));
+await Promise.all(['jiahao', 'joey'].flatMap((who) => ST.map((_, i) => loadImg(`./sprites/${who}-${i + 1}.webp`).then((im) => { SPR[`${who}-${i}`] = im; }))));
 const SPRITE_H = { 'jiahao-7': 3.9 };
 function putSprite(si, who, dx, dz, o = {}, fallback = null) {
   const im = SPR[`${who}-${si}`];
@@ -609,6 +609,17 @@ function putSprite(si, who, dx, dz, o = {}, fallback = null) {
 const flat = (c, marks = null) => (P) => { P.gradient(P2.shade(c, 0.08), P2.shade(c, -0.1), 0.5); if (marks) marks(P); P.felt(0.5); P.innerShade(P2.shade(c, -0.5), { alpha: 0.3, blurPx: 8 }); };
 const yawT = (dx) => -dx * 0.012;   // a gentle turn toward the frame's middle
 
+// build progress on the intro button: yield a frame between the big sections so the page stays alive while it prints
+const GO = document.getElementById('go');
+const STEPS = 11; let stepN = 0;
+async function tick() {
+  stepN++;
+  if (GO) GO.textContent = `纸页印刷中… ${Math.min(99, Math.round(stepN / STEPS * 100))}%`;
+  // visible: wait one frame so the label paints; hidden (a background tab): a bare task yield, never a throttled frame
+  if (document.hidden) await new Promise((r) => { const ch = new MessageChannel(); ch.port1.onmessage = () => r(); ch.port2.postMessage(0); });
+  else await new Promise((r) => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 30); });   // a frame, or 30 ms at most
+}
+await tick();
 // 0 · 狼人杀相遇
 put(0, PR.sign('狼人杀 · 跨州赛', { w: 6, size: 0.62, post: 3.2 }), 0, -7, { yaw: 0 });
 put(0, PR.wolfCard(), -6.5, -4.5, { yaw: 0.25 });
@@ -624,6 +635,7 @@ put(0, PR.number(3, '#5a6a8a'), -5.5, -1.4); put(0, PR.number(7, C.roseDeep), 5.
 put(0, figure({ top: '#5a5a6a', bottom: '#2e2e3a' }), -7.6, -2.6, { yaw: 0.4, scale: 0.85 });
 put(0, figure({ she: true, top: '#7a8a9a', skirt: '#4a5a6a' }), 7.8, -2.4, { yaw: -0.4, scale: 0.85 });
 
+await tick();
 // 1 · 从游戏聊到生活
 put(1, PR.desk('#7fc0e0'), -5, -2.6, { yaw: 0.25 });
 put(1, PR.desk('#f0b8c8', '#9fe0c0'), 5, -2.8, { yaw: -0.25 });
@@ -636,6 +648,7 @@ put(1, PR.heartStick(C.rose, 0.45, 2.6), 0.2, 0.6);
 put(1, PR.sign('槟城 ⇄ 吉隆坡', { w: 4.8, size: 0.5, post: 2.2, bg: '#eef1f4', fg: '#34405e', border: '#5f7f9a' }), 0, -7.5);
 put(1, PR.plant(), -8.4, -1.6); put(1, PR.plant(), 8.4, -1.8, { scale: 0.9 });
 
+await tick();
 // 2 · 星空下的告白 (night)
 for (const [k, c] of [[0, '#4a5a8a'], [1, '#5f6a9a'], [2, '#7a7aa8']]) put(2, PR.skyline([c, P2.shade(c, 0.08), P2.shade(c, -0.06)], 12, 6.2 - k * 1.4, 30 + k), (k - 1) * 1.5, -9 + k * 1.6, { yaw: 0 });
 put(2, PR.moon(), 6.5, -6.5, { scale: 1.1 });
@@ -647,6 +660,7 @@ put(2, PR.balloons([C.gold, C.rose, '#f6e6d8']), -5.2, -0.4, { sway: 0.5 });
 put(2, PR.balloons([C.rose, C.gold, C.blush]), 5.4, -0.6, { sway: 0.5 });
 put(2, PR.heartStick(C.thread, 0.6, 3.4), 0.1, -2.5, { sway: 0.3 });
 
+await tick();
 // 3 · 同款奶茶与第一束花
 {
   const office = boxFold({ w: 5.4, d: 3.6, wallH: 7.4, roofH: 0.6, paper: H.paper, seed: 311, print: H.cardOpts(ST[3].x - 5.5, ST[3].z - 5), paints: {
@@ -664,6 +678,7 @@ put(3, PR.bubble('同款哦！', { w: 2.4, stem: 4.2 }), 3.8, -0.8, { yaw: -0.15
 put(3, PR.bubble('好尴尬…但好开心', { w: 3.8, stem: 4.6, size: 0.42, heart: true }), -3.0, -0.8, { yaw: 0.15 });
 put(3, PR.sign('同款奶茶', { w: 3.6, post: 1.0, size: 0.5, bg: '#f6ecd8', fg: '#7a4a2e', border: '#c89a6a' }), 6.0, -5.6, { yaw: -0.2 });
 
+await tick();
 // 4 · 不再异地
 for (const [k, c] of [[0, '#c8b8b0'], [1, '#d8c8c0']]) put(4, PR.skyline([c, P2.shade(c, 0.06), P2.shade(c, -0.08)], 10, 4.6 - k * 1.3, 50 + k, false), (k - 1) * 2 + 3, -9 + k * 1.6);
 put(4, PR.twinTowers(), 4.2, -6.5, { yaw: -0.1, scale: 0.9 });
@@ -675,6 +690,7 @@ put(4, PR.box('#c89a62', 'KL'), -4.4, 0.2, { yaw: 0.3 }); put(4, PR.box('#b8885a
 put(4, PR.sign('欢迎来到 KL', { w: 4.6, post: 1.4, size: 0.54, bg: '#eaf2ee', fg: '#2f5a52', border: C.teal }), -0.6, -3.8, { yaw: 0 });
 put(4, PR.bubble('终于不再异地', { w: 3.4, stem: 4.2, heart: true, size: 0.44 }), 3.2, -1.2, { yaw: -0.15 });
 
+await tick();
 // 5 · 我们的家
 {
   const home = boxFold({ w: 5.6, d: 4.2, wallH: 3.6, roofH: 2.6, paper: H.paper, seed: 511, print: H.cardOpts(ST[5].x - 4.5, ST[5].z - 5.5), paints: {
@@ -695,6 +711,7 @@ put(5, PR.bubble('比比，我好饿', { w: 3.2, stem: 3.9, size: 0.44 }), -2.6,
 put(5, PR.bubble('我煮面给你吃', { w: 3.2, stem: 4.5, size: 0.44, heart: true }), 2.6, -1.4, { yaw: -0.15 });
 put(5, PR.plant(), 7.6, -2.6); put(5, PR.plant(), -8.2, -2.0, { scale: 1.1 });
 
+await tick();
 // 6 · 一起去旅行 (China: 剧本杀, hanfu)
 put(6, PR.paifang(), 0.5, -6.8, { yaw: 0 });
 put(6, PR.lanternPost(), -5.0, -3.4, { yaw: 0.2 }); put(6, PR.lanternPost(), 5.6, -3.6, { yaw: -0.2 }); put(6, PR.lanternPost(), -7.6, -0.8, { yaw: 0.3, scale: 0.9 });
@@ -705,6 +722,7 @@ put(6, PR.suitcase(C.teal), -4.4, 0.6, { yaw: 0.3 }); put(6, PR.suitcase(C.gold)
 put(6, PR.sign('剧本杀 · 恐怖密室', { w: 5.2, post: 1.4, size: 0.52, bg: '#f6ecd8', fg: '#8a1e1e', border: '#b83a2e' }), 6.6, -6.0, { yaw: -0.2 });
 put(6, PR.bubble('下一站：密室！', { w: 3.4, stem: 4.4, size: 0.44 }), 0, -1.2);
 
+await tick();
 // 7 · 密室里的求婚 (spooky)
 {
   const room = boxFold({ w: 6.4, d: 4.0, wallH: 4.2, roofH: 1.6, paper: H.paper, seed: 711, print: H.cardOpts(ST[7].x, ST[7].z - 6.5), paints: {
@@ -727,6 +745,7 @@ put(7, PR.bubble('嫁给我吧！', { w: 3.0, stem: 3.2, size: 0.52, heart: true
 put(7, PR.heartStick(C.thread, 0.55, 3.8), 2.8, -1.4, { sway: 0.3 });
 for (const [dx, dz] of [[-3.4, 0.9], [3.8, 0.8], [0.2, 2.0]]) H.lamp(ST[7].x + dx, 1.4, ST[7].z + dz, 0.5, 5);
 
+await tick();
 // 8 · 婚礼 · 新婚快乐
 put(8, PR.arch(), 0, -3.4, { yaw: 0 });
 putSprite(8, 'jiahao', 1.32, -1.6, { yaw: -0.05 }, figure({ ...JIAHAO, dress: 'blazer', bottom: '#2a2c30', reach: -1, hold: 'folder' }));
@@ -742,6 +761,7 @@ for (const sx of [-1, 1]) for (let r0 = 0; r0 < 3; r0++) for (let c0 = 0; c0 < 2
 put(8, PR.balloons([SEA.foam, SEA.aqua, SEA.mid]), -8.4, -1.6, { sway: 0.5 }); put(8, PR.balloons([SEA.aqua, SEA.foam, SEA.mid]), 8.4, -1.4, { sway: 0.5 });
 put(8, PR.heartStick(SEA.aqua, 0.5, 3.0), -4.4, -0.8, { sway: 0.3 }); put(8, PR.heartStick(SEA.mid, 0.5, 3.4), 4.2, -1.0, { sway: 0.3 });
 
+await tick();
 // ---- the fill: groups of different garden pieces between the chapters, clearings at the stations -------------------
 rnd = P2.rng(202);
 const fillHinges = [], flowerSpots = [];
@@ -957,3 +977,4 @@ UI.mute.addEventListener('click', () => { muted = !muted; music.setMuted(muted);
 H.onRestart(() => { [...UI.dots.children].forEach((d) => d.classList.remove('on')); raised = new Set(); fillUp = false; booms = 0; capIdx = -2; now = 0; if (AUTO) t0 = 0; lastMood = 'x'; });
 window.__story = { ST, hs, END, cam };
 H.start();
+if (GO) { GO.textContent = '▶ 翻开故事'; GO.disabled = false; UI.intro.classList.add('ready'); }
