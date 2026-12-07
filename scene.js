@@ -32,7 +32,7 @@ import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { boxFold, layeredCard, imageCard } from 'papercraft/lib/paperkit-3d.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { smootherstep, checkContinuity } from 'papercraft/lib/paper-motion.js';
-import { FeltPianoPlayer } from 'papercraft/lib/paper-music.js';
+import { FeltPianoPlayer, renderScoreOffline } from 'papercraft/lib/paper-music.js';
 import { createHarness, MOODS } from './harness.js';
 
 const C = {
@@ -44,6 +44,7 @@ const C = {
 const FONT = '"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun","Microsoft YaHei",serif';
 const Q = new URLSearchParams(location.search);
 const AUTO = Q.has('capture') || Q.has('auto');
+const CAPTURE = Q.has('capture');   // video export: overlays follow the story clock, not CSS timers
 
 // ---- the nine chapters ---------------------------------------------------------------------------------------------
 const CH = [
@@ -474,10 +475,10 @@ const PR = {
   weddingChair: () => piece((g, ink) => { g.fillStyle = ink('#f6f2ea'); D.rect(g, -0.5, 0, 0.12, 1.0); D.rect(g, 0.38, 0, 0.12, 1.0); D.rect(g, -0.6, 0.9, 1.2, 0.16, 0.05); D.rect(g, -0.5, 1.0, 1.0, 1.0, 0.2); g.fillStyle = ink(SEA.aqua); D.ell(g, -0.2, 1.55, 0.22, 0.16, 0.5); D.ell(g, 0.2, 1.55, 0.22, 0.16, -0.5); g.fillStyle = ink(SEA.mid, 'print'); D.ell(g, 0, 1.55, 0.09, 0.09); g.fillStyle = ink(SEA.sand, 'print'); D.ell(g, 0, 1.2, 0.12, 0.08); }, 1.3, 2.1),
   heartFrame: () => piece((g, ink) => {
     g.fillStyle = ink('#c8a878'); D.rect(g, -0.1, 0, 0.2, 2.4);
-    g.fillStyle = ink(SEA.mid); heartPath(g, 0, 3.2, 1.25);
-    g.fillStyle = ink('#fbf5ea'); heartPath(g, 0, 3.25, 1.0);
-    starfish(g, ink, 0.95, 3.9, 0.32, SEA.coral, 0.4);
-  }, 3.9, 4.6, (P) => { text(P, 'Joey', 0, 3.75, 0.42, SEA.ink); text(P, '♥', 0, 3.3, 0.38, SEA.coral); text(P, '家豪', 0, 2.85, 0.42, SEA.ink); }),
+    g.fillStyle = ink(SEA.mid); heartPath(g, 0, 3.3, 1.5);
+    g.fillStyle = ink('#fbf5ea'); heartPath(g, 0, 3.36, 1.24);
+    starfish(g, ink, 1.45, 4.25, 0.32, SEA.coral, 0.4);
+  }, 5.0, 5.2, (P) => { text(P, 'Joey', 0, 3.5, 0.44, SEA.ink); text(P, '♥', 0, 3.02, 0.32, SEA.coral); text(P, '家豪', 0, 2.6, 0.4, SEA.ink); }),
   waves: (w = 15) => piece((g, ink) => {
     // three rows of scalloped paper waves, the back row tallest
     [[2.4, SEA.deep, 0], [1.7, SEA.mid, 0.45], [1.0, SEA.aqua, 0.9]].forEach(([h, c, off]) => {
@@ -856,8 +857,9 @@ life.reset(H.target);
 H.onRestart(() => life.reset(H.target));
 
 // chapters rising (my own cue list on story time, so the reader's click starts the film)
-const UI = { cap: document.getElementById('cap'), ch: document.getElementById('capCh'), tx: document.getElementById('capTx'), tag: document.getElementById('tag'), dots: document.getElementById('dots'), end: document.getElementById('end'), intro: document.getElementById('intro'), mute: document.getElementById('mute') };
+const UI = { cap: document.getElementById('cap'), ch: document.getElementById('capCh'), tx: document.getElementById('capTx'), tag: document.getElementById('tag'), dots: document.getElementById('dots'), end: document.getElementById('end'), intro: document.getElementById('intro'), mute: document.getElementById('mute'), endPaper: document.querySelector('#end .paper') };
 ST.forEach(() => UI.dots.appendChild(document.createElement('i')));
+if (CAPTURE) document.body.classList.add('capture');
 let raised = new Set(), fillUp = false, capIdx = -1, booms = 0;
 function raise(i) {
   raised.add(i);
@@ -868,7 +870,8 @@ function showCap(i) {
   if (i === capIdx) return; capIdx = i;
   if (i < 0) { UI.cap.classList.remove('on'); return; }
   UI.cap.classList.remove('on');
-  setTimeout(() => { if (capIdx !== i) return; UI.ch.textContent = ST[i].t; UI.tx.textContent = ST[i].s; UI.cap.classList.add('on'); }, 260);
+  if (CAPTURE) { UI.ch.textContent = ST[i].t; UI.tx.textContent = ST[i].s; }
+  else setTimeout(() => { if (capIdx !== i) return; UI.ch.textContent = ST[i].t; UI.tx.textContent = ST[i].s; UI.cap.classList.add('on'); }, 260);
   [...UI.dots.children].forEach((d, k) => d.classList.toggle('on', k <= i));
 }
 H.onStep((time, dt) => {
@@ -885,6 +888,14 @@ H.onStep((time, dt) => {
       if (booms === 1) music.chime([72, 76, 79, 84, 88]);
     }
     UI.end.classList.toggle('show', t > END + 1.8);
+    if (CAPTURE) {   // the caption folds down and the end card rises on the story clock
+      let k = 0;
+      if (ci >= 0) { const a0 = hs(ci) + 0.15, a1 = hs(ci) + HOLD - 0.1; k = Math.min(sm(a0 + 0.26, a0 + 0.8, t), 1 - sm(a1 - 0.35, a1, t)); }
+      UI.cap.style.opacity = k > 0.02 ? Math.min(1, k * 3) : 0;
+      UI.cap.style.transform = `translateX(-50%) perspective(900px) rotateX(${-92 * (1 - k)}deg)`;
+      const e = sm(END + 1.8, END + 2.9, t);
+      UI.end.style.opacity = e; UI.endPaper.style.transform = `perspective(900px) rotateX(${88 * (1 - e)}deg)`;
+    }
   }
   const nightK = lightAt(t);
   life.setNight(nightK);
@@ -893,7 +904,7 @@ H.onStep((time, dt) => {
 
 // music: a gentle felt-piano waltz of C - G - Am - F, started by the reader's click
 const bar = (chord, bass, mel) => ({ beats: 4, chord, bass: [[0, bass], [2, bass + 7]], melody: mel });
-const music = new FeltPianoPlayer({ bpm: 70, gain: 0.5, bars: [
+const BARS = [
   bar([60, 64, 67], 48, [[0, 76], [1, 74], [2, 72], [3, 74]]),
   bar([59, 62, 67], 43, [[0, 74], [1.5, 71], [2, 67], [3, 71]]),
   bar([57, 60, 64], 45, [[0, 72], [1, 76], [2, 79], [3, 77]]),
@@ -902,7 +913,13 @@ const music = new FeltPianoPlayer({ bpm: 70, gain: 0.5, bars: [
   bar([59, 62, 67], 43, [[0, 81], [1, 79], [2, 74], [3, 76]]),
   bar([57, 60, 64], 45, [[0, 72], [1.5, 76], [2, 77], [3, 76]]),
   bar([53, 57, 60, 65], 41, [[0, 72], [2, 72]]),
-] });
+];
+const music = new FeltPianoPlayer({ bpm: 70, gain: 0.5, bars: BARS });
+// the same waltz offline for the video export (capture.py --audio), with the wedding chime as bells
+H.setMusicRenderer((sec, sr, from) => renderScoreOffline({
+  bpm: 70, gain: 0.5, bars: BARS,
+  bells: [72, 76, 79, 84, 88].map((midi, k) => ({ t: hs(8) + 1.0 + k * 0.18, midi, vel: 0.7 })),
+}, sec, { sampleRate: sr, from }));
 let muted = false;
 function begin() {
   if (started) return;
@@ -937,6 +954,6 @@ function jumpTo(i) {
 });
 UI.mute.addEventListener('click', () => { muted = !muted; music.setMuted(muted); UI.mute.style.opacity = muted ? 0.5 : 1; });
 
-H.onRestart(() => { raised = new Set(); fillUp = false; booms = 0; capIdx = -2; now = 0; if (AUTO) t0 = 0; lastMood = 'x'; });
+H.onRestart(() => { [...UI.dots.children].forEach((d) => d.classList.remove('on')); raised = new Set(); fillUp = false; booms = 0; capIdx = -2; now = 0; if (AUTO) t0 = 0; lastMood = 'x'; });
 window.__story = { ST, hs, END, cam };
 H.start();
