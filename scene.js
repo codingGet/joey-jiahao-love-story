@@ -1,7 +1,7 @@
-// Joey & 家豪 · 纸上的爱情故事 — a pop-up papercraft film of their love story, from a werewolf tournament to the wedding.
+// Joey & 嘉豪 · 纸上的爱情故事 — a pop-up papercraft film of their love story, from a werewolf tournament to the wedding.
 //
 // PAPER SPEC
-// BRIEF    the couple's own reel (a 4-min AI-animated story, narrated by 家豪): met at a cross-state 狼人杀 tournament (she
+// BRIEF    the couple's own reel (a 4-min AI-animated story, narrated by 嘉豪): met at a cross-state 狼人杀 tournament (she
 //          thought he was 16; he was 22) -> online games, chatting about life -> cross-state meetups, "做我女朋友吧" under
 //          the stars -> matching milk tea, her first flowers at the office -> he moved to KL, no more long distance ->
 //          their home, noodles, cats -> trips to China for 剧本杀 and horror escape rooms -> he proposed in a horror escape
@@ -56,7 +56,7 @@ const CH = [
   { t: '第六章 · 我们的家', s: '“比比，我好饿。”“我煮面给你吃。”后来，我们有了自己的家，也有了猫咪。' },
   { t: '第七章 · 一起去旅行', s: '我们最爱去中国旅行，刷剧本杀、闯恐怖密室。' },
   { t: '第八章 · 密室里的求婚', s: '于是，我决定在恐怖密室里，向她求婚。' },
-  { t: '终章 · 新婚快乐', s: '从一局狼人杀，到一生的约定。祝 Joey 和家豪，新婚快乐！' },
+  { t: '终章 · 新婚快乐', s: '从一局狼人杀，到一生的约定。祝 Joey 和嘉豪，新婚快乐！' },
 ];
 const ZS = [0, -5, 3, -4, 4, -5, 3, -4, 1];
 const ST = CH.map((c, i) => ({ ...c, x: -136 + i * 34, z: ZS[i], pieces: [] }));
@@ -145,7 +145,7 @@ const starfish = (g, ink, x, y, s, c, rot = 0) => {
 const ring = (g, ink, x, y, r, c, w = 0.05) => { g.fillStyle = ink(c, 'print'); D.ell(g, x, y, r, r); g.fillStyle = ink('#f7efe2', 'print'); D.ell(g, x, y, r - w, r - w); };
 
 // ---- the couple: chibi paper figures drawn from their wedding photo -------------------------------------------------
-// 家豪: short black hair swept up into a textured quiff, short sides, thin round metal glasses, a stud in his left ear,
+// 嘉豪: short black hair swept up into a textured quiff, short sides, thin round metal glasses, a stud in his left ear,
 //       a big open smile; at the wedding an oversized charcoal double-breasted blazer over a white tee, a thin silver
 //       chain, wide-leg charcoal trousers, black loafers, the red marriage-certificate folder in one hand.
 // Joey: dark-brown hair in a low side bun with wispy air bangs and face-framing strands, dangling white flower
@@ -478,7 +478,7 @@ const PR = {
     g.fillStyle = ink(SEA.mid); heartPath(g, 0, 3.3, 1.5);
     g.fillStyle = ink('#fbf5ea'); heartPath(g, 0, 3.36, 1.24);
     starfish(g, ink, 1.45, 4.25, 0.32, SEA.coral, 0.4);
-  }, 5.0, 5.2, (P) => { text(P, 'Joey', 0, 3.5, 0.44, SEA.ink); text(P, '♥', 0, 3.02, 0.32, SEA.coral); text(P, '家豪', 0, 2.6, 0.4, SEA.ink); }),
+  }, 5.0, 5.2, (P) => { text(P, 'Joey', 0, 3.5, 0.44, SEA.ink); text(P, '♥', 0, 3.02, 0.32, SEA.coral); text(P, '嘉豪', 0, 2.6, 0.4, SEA.ink); }),
   waves: (w = 15) => piece((g, ink) => {
     // three rows of scalloped paper waves, the back row tallest
     [[2.4, SEA.deep, 0], [1.7, SEA.mid, 0.45], [1.0, SEA.aqua, 0.9]].forEach(([h, c, off]) => {
