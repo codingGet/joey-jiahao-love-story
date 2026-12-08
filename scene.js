@@ -846,7 +846,11 @@ H.setCameraController((time, dt, ctx) => {
     c = { pos: lerp3(camFrom.pos, c.pos, k), tgt: lerp3(camFrom.tgt, c.tgt, k) };
   }
   lastCam = { pos: [...c.pos], tgt: [...c.tgt] };
-  ctx.target.set(...c.tgt); ctx.camera.position.set(...c.pos); ctx.camera.lookAt(ctx.target);
+  // a tall phone screen sees a thin slice of the 16:9 framing: pull back so both of them stay in frame (about ±6.5 wide)
+  const asp = ctx.camera.aspect || (innerWidth / innerHeight);
+  const back = Math.max(1, 0.95 / asp);
+  const pos = back > 1 ? c.pos.map((v, n) => c.tgt[n] + (v - c.tgt[n]) * back) : c.pos;
+  ctx.target.set(...c.tgt); ctx.camera.position.set(...pos); ctx.camera.lookAt(ctx.target);
   ctx.setFocus(c.tgt[0], 1.4, c.tgt[2] + 1.2);
   ctx.fitShadow(ctx.lights, ctx.target);
 });
